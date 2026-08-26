@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Marilyn'Nails – Espace prestataire</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Parisienne&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+
+  <!-- Même CSS que le site client -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell shell-admin">
+    <section class="brand-panel">
+      <div>
+        <div class="brand-logo">Marilyn'Nails</div>
+        <p class="brand-tagline">Espace prestataire</p>
+
+        <div class="brand-highlight">
+          <h2>Planning & clientes</h2>
+          <p>
+            Consulte la liste des rendez-vous, les clientes, et annule un créneau
+            en cas de besoin (avec motif).
+          </p>
+        </div>
+      </div>
+
+      <div class="brand-footer">
+        <div>
+          <span>Vue interne</span><br>
+          <strong>Réservations du nail bar</strong>
+        </div>
+        <div class="brand-hours">
+          <span>Lun – Ven</span>
+          <span>09h00 – 20h00</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-panel admin-panel">
+      <header class="form-header">
+        <h1 class="form-title">Rendez-vous</h1>
+        <p class="form-subtitle">
+          Liste des rendez-vous triés par date et heure. Tu peux annuler un créneau
+          en indiquant un motif pour la cliente.
+        </p>
+      </header>
+
+      <div class="admin-controls">
+        <button id="refreshBtn">Recharger la liste</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="rdvTable">
+          <thead>
+  <tr>
+    <th>ID</th>
+    <th>Date</th>
+    <th>Heure</th>
+    <th>Prestation</th>
+    <th>Options</th>
+    <th>Prix</th>
+    <th>Cliente</th>
+    <th>Email</th>
+    <th>Statut</th>
+    <th>Action</th>
+  </tr>
+</thead>
+          <tbody>
+            <tr>
+              <td colspan="8">Chargement...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p id="adminMessage"></p>
+    </section>
+  </div>
+
+  <script>
+    const rdvTableBody = document.querySelector("#rdvTable tbody");
+    const adminMessage = document.getElementById("adminMessage");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    function minutesToTime(totalMinutes) {
+      const h = Math.floor(totalMinutes / 60).toString().padStart(2, "0");
+      const m = (totalMinutes % 60).toString().padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    async function chargerRendezVous() {
+      adminMessage.textContent = "Chargement des rendez-vous...";
+      rdvTableBody.innerHTML = `
+        <tr><td colspan="8">Chargement...</td></tr>
+      `;
+
+      try {
+        const res = await fetch("/api/rendezvous");
+        const data = await res.json();
+
+        if (!res.ok) {
+          adminMessage.textContent = data.error || "Erreur lors du chargement.";
+          return;
+        }
+
+        if (!data.length) {
+          rdvTableBody.innerHTML = `
+            <tr><td colspan="8">Aucun rendez-vous pour le moment.</td></tr>
+          `;
+          adminMessage.textContent = "";
+          return;
+        }
+
+        rdvTableBody.innerHTML = "";
+        data.forEach((rdv) => {
+          const tr = document.createElement("tr");
+const dateStr = rdv.date;
+const heureStr = `${minutesToTime(rdv.debut)} – ${minutesToTime(rdv.fin)}`;
+const clienteStr = `${rdv.prenom} ${rdv.nom}`;
+const statutLabel = rdv.statut === "confirme"
+  ? "Confirmé"
+  : rdv.statut === "annule_prestataire"
+    ? "Annulé (prestataire)"
+    : rdv.statut;
+
+let optionsLabels = "";
+if (rdv.options) {
+  try {
+    const opts = JSON.parse(rdv.options);
+    if (Array.isArray(opts)) {
+      optionsLabels = opts
+        .map((id) => (OPTIONS[id] ? OPTIONS[id].label : id))
+        .join(", ");
+    }
+  } catch {
+    optionsLabels = rdv.options;
+  }
+}
+
+const prixStr = rdv.prix != null ? rdv.prix + " €" : "";
+
+tr.innerHTML = `
+  <td data-label="ID">${rdv.id}</td>
+  <td data-label="Date">${dateStr}</td>
+  <td data-label="Heure">${heureStr}</td>
+  <td data-label="Prestation">${rdv.prestation || ""}</td>
+  <td data-label="Options">${optionsLabels}</td>
+  <td data-label="Prix">${prixStr}</td>
+  <td data-label="Cliente">${clienteStr}</td>
+  <td data-label="Email">${rdv.email}</td>
+  <td data-label="Statut">${statutLabel}</td>
+  <td data-label="Action">
+    ${rdv.statut === "confirme"
+      ? '<button class="btn-cancel" data-id="' + rdv.id + '">Annuler</button>'
+      : ""
+    }
+  </td>
+`;
+
+          rdvTableBody.appendChild(tr);
+        });
+
+        adminMessage.textContent = "";
+      } catch (err) {
+        console.error(err);
+        adminMessage.textContent = "Erreur réseau.";
+      }
+    }
+
+    async function annulerRdv(id) {
+      const motif = prompt("Motif d'annulation (visible par la cliente) :");
+      if (!motif) return;
+
+      adminMessage.textContent = "Annulation en cours...";
+
+      try {
+        const res = await fetch(`/api/rendezvous/${id}/annuler`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ motif })
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          adminMessage.textContent = "Rendez-vous annulé.";
+          chargerRendezVous();
+        } else {
+          adminMessage.textContent = data.error || "Erreur lors de l'annulation.";
+        }
+      } catch (err) {
+        console.error(err);
+        adminMessage.textContent = "Erreur réseau.";
+      }
+    }
+
+    // Listener sur le tableau pour les boutons Annuler
+    rdvTableBody.addEventListener("click", (e) => {
+      if (e.target.classList.contains("btn-cancel")) {
+        const id = e.target.getAttribute("data-id");
+        annulerRdv(id);
+      }
+    });
+
+    refreshBtn.addEventListener("click", chargerRendezVous);
+
+    // Chargement initial
+    chargerRendezVous();
+  </script>
+</body>
+</html>

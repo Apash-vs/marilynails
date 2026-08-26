@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Marilyn'Nails – Réservation</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Parisienne&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+
+  <!-- Fichier CSS externe -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <!-- Panneau marque / storytelling -->
+    <section class="brand-panel">
+      <div>
+        <div class="brand-logo">Marilyn'Nails</div>
+        <p class="brand-tagline">Nail bar · Paris</p>
+
+        <div class="brand-highlight">
+          <h2>Des ongles soignés, un planning organisé.</h2>
+          <p>
+            Réservez votre séance du lundi au vendredi, de 9h à 20h, en quelques clics.
+            Les créneaux déjà pris disparaissent automatiquement pour éviter les doublons.
+          </p>
+          <div class="badge">
+            <span class="badge-dot"></span>
+            <span>Réservation instantanée & confirmation par email</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-footer">
+        <div>
+          <span>Nouvelle cliente ?</span><br>
+          <strong>Réservez, et on s’occupe du reste.</strong>
+        </div>
+        <div class="brand-hours">
+          <span>Lun – Ven</span>
+          <span>09h00 – 20h00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panneau formulaire -->
+    <section class="form-panel">
+      <header class="form-header">
+        <h1 class="form-title">Réserver une séance</h1>
+        <p class="form-subtitle">
+          Remplis ce formulaire, tu recevras un mail de confirmation si le créneau est disponible.
+        </p>
+      </header>
+
+      <form id="bookingForm">
+        <!-- Identité -->
+        <div class="inline-row">
+          <div class="field-group">
+            <label>Prénom<span class="required">*</span></label>
+            <input type="text" name="prenom" required />
+          </div>
+          <div class="field-group">
+            <label>Nom<span class="required">*</span></label>
+            <input type="text" name="nom" required />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Email<span class="required">*</span></label>
+          <input type="email" name="email" required />
+        </div>
+
+        <div class="field-group">
+          <label>Téléphone</label>
+          <input type="text" name="telephone" placeholder="+33 ..." />
+        </div>
+
+         
+        <!-- Prestation & options -->
+        <div class="field-group">
+          <label>Prestation<span class="required">*</span></label>
+          <select name="prestationId" id="prestationSelect" required>
+            <option value="">Choisis une prestation</option>
+            <option value="semi">Semi-permanent mains</option>
+            <option value="gel">Gel mains (sans capsules)</option>
+            <option value="gel_capsules">Gel avec capsules</option>
+          </select>
+        </div>
+
+<!-- Date & heure -->
+        <div class="inline-row">
+          <div class="field-group">
+            <label>Date (lun → ven)<span class="required">*</span></label>
+            <input type="date" name="date" required />
+          </div>
+          
+          <div class="field-group">
+  <label>Heure<span class="required">*</span></label>
+  <input type="time" name="heure" required />
+  <p class="helper-text">
+    Exemple : 10:30. Si ce créneau est déjà pris, on te proposera de choisir une autre heure.
+  </p>
+</div>
+        
+        
+        
+        <div class="field-group">
+          <label>Options (facultatif)</label>
+          <div class="options-grid">
+            <div class="options-column">
+              <div class="options-title">Structure</div>
+              <label class="option-chip">
+                <input type="checkbox" name="options" value="capsule" />
+                <span>Capsules</span>
+              </label>
+            </div>
+            <div class="options-column">
+              <div class="options-title">Décor</div>
+              <label class="option-chip">
+                <input type="checkbox" name="options" value="nailart" />
+                <span>Motif personnalisé</span>
+              </label>
+              <label class="option-chip">
+                <input type="checkbox" name="options" value="initiale" />
+                <span>Initiales</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source -->
+        <div class="field-group">
+          <label>Comment m'avez-vous connue ? (facultatif)</label>
+          <select name="source">
+            <option value="">-- Sélectionner --</option>
+            <option value="Instagram">Instagram</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Google">Google</option>
+            <option value="Bouche à oreille">Bouche à oreille</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </div>
+<!-- Résumé + prix bien visible -->
+        <div class="field-group price-group">
+          <label>Récapitulatif</label>
+          <div class="price-summary">
+            <div class="price-text-block">
+              <div id="resumePrestation" class="price-main">
+                Choisis une prestation et des options pour voir le temps estimé et le prix.
+              </div>
+              <div class="price-sub">
+                Temps estimé : <span id="durationValue">—</span> min
+              </div>
+            </div>
+            <div class="price-pill">
+              <span class="price-pill-label">Total</span>
+              <span class="price-pill-value" id="priceValue">— €</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bouton + message -->
+        <button type="submit">Confirmer ma réservation</button>
+      </form>
+
+      <p id="message"></p>
+    </section>
+  </div>
+
+  <script>
+  const form = document.getElementById("bookingForm");
+  const message = document.getElementById("message");
+
+  const dateInput = form.elements["date"];
+  const heureInput = form.elements["heure"];
+
+  const prestationSelect = document.getElementById("prestationSelect");
+  const optionsInputs = Array.from(form.querySelectorAll('input[name="options"]'));
+  const resumePrestation = document.getElementById("resumePrestation");
+  const priceValue = document.getElementById("priceValue");
+  const durationValue = document.getElementById("durationValue");
+
+  const PRESTATIONS_FRONT = {
+    semi: { label: "Semi-permanent mains", basePrice: 35, baseDuration: 45 },
+    gel: { label: "Gel mains (sans capsules)", basePrice: 45, baseDuration: 60 },
+    gel_capsules: { label: "Gel avec capsules", basePrice: 55, baseDuration: 75 }
+  };
+
+  const OPTIONS_FRONT = {
+    capsule: { label: "Capsules", addPrice: 10, addDuration: 15 },
+    nailart: { label: "Motif personnalisé", addPrice: 5, addDuration: 10 },
+    initiale: { label: "Initiales", addPrice: 3, addDuration: 5 }
+  };
+
+  function updatePriceDisplay(duration, price, text, optionsText) {
+    if (!duration || !price) {
+      resumePrestation.textContent =
+        "Choisis une prestation et des options pour voir le temps estimé et le prix.";
+      priceValue.textContent = "— €";
+      durationValue.textContent = "—";
+      return;
+    }
+
+    resumePrestation.textContent =
+      `${text} – env. ${duration} min · ${price} € (${optionsText})`;
+    priceValue.textContent = `${price} €`;
+    durationValue.textContent = duration;
+  }
+
+  function computeFrontPrestation() {
+    const prestationId = prestationSelect.value;
+    if (!prestationId) {
+      updatePriceDisplay(null, null);
+      return { duration: null, price: null, prestationId, options: [] };
+    }
+
+    const p = PRESTATIONS_FRONT[prestationId];
+    if (!p) {
+      resumePrestation.textContent = "Prestation inconnue.";
+      priceValue.textContent = "— €";
+      durationValue.textContent = "—";
+      return { duration: null, price: null, prestationId, options: [] };
+    }
+
+    let totalPrice = p.basePrice;
+    let totalDuration = p.baseDuration;
+
+    const selectedOptions = [];
+    const labelsOptions = [];
+
+    optionsInputs.forEach((input) => {
+      if (input.checked) {
+        selectedOptions.push(input.value);
+        const opt = OPTIONS_FRONT[input.value];
+        if (opt) {
+          totalPrice += opt.addPrice;
+          totalDuration += opt.addDuration;
+          labelsOptions.push(opt.label);
+        }
+      }
+    });
+
+    const optionsText = labelsOptions.length
+      ? "Options : " + labelsOptions.join(", ")
+      : "Sans option.";
+
+    updatePriceDisplay(totalDuration, totalPrice, p.label, optionsText);
+
+    return { duration: totalDuration, price: totalPrice, prestationId, options: selectedOptions };
+  }
+
+  // Mettre à jour le prix dès qu'on change prestation ou options
+  prestationSelect.addEventListener("change", computeFrontPrestation);
+  optionsInputs.forEach((input) =>
+    input.addEventListener("change", computeFrontPrestation)
+  );
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    message.textContent = "";
+    message.className = "";
+
+    const baseData = Object.fromEntries(new FormData(form).entries());
+    const selectedOptions = optionsInputs
+      .filter((input) => input.checked)
+      .map((input) => input.value);
+
+    const { prestationId } = computeFrontPrestation();
+
+    // Vérifications côté front
+    if (!prestationId) {
+      message.textContent = "Choisis une prestation avant de confirmer.";
+      message.className = "error";
+      prestationSelect.focus();
+      return;
+    }
+
+    if (!baseData.date) {
+      message.textContent = "Choisis une date de rendez-vous.";
+      message.className = "error";
+      dateInput.focus();
+      return;
+    }
+
+    if (!baseData.heure) {
+      message.textContent = "Choisis une heure de rendez-vous.";
+      message.className = "error";
+      heureInput.focus();
+      return;
+    }
+
+    message.textContent = "Envoi en cours…";
+    message.className = "";
+
+    const data = {
+      prenom: baseData.prenom,
+      nom: baseData.nom,
+      email: baseData.email,
+      telephone: baseData.telephone,
+      date: baseData.date,
+      heure: baseData.heure,
+      source: baseData.source,
+      prestationId,
+      options: selectedOptions
+    };
+
+    try {
+      const res = await fetch("/api/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      const json = await res.json();
+      if (res.ok) {
+        message.textContent = `Rendez-vous confirmé ! (ID ${json.id})`;
+        message.className = "success";
+        form.reset();
+        updatePriceDisplay(null, null);
+      } else {
+        message.textContent = json.error || "Erreur inconnue.";
+        message.className = "error";
+      }
+    } catch (err) {
+      console.error(err);
+      message.textContent = "Erreur réseau.";
+      message.className = "error";
+    }
+  });
+</script>
+</body>
+</html>
